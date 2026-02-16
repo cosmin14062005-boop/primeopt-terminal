@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>PRIMEOPT - Live</title>
+    <style>
+        body { background: #05070a; color: white; font-family: sans-serif; text-align: center; padding: 50px; }
+        .card { background: #0a0e1a; padding: 40px; border-radius: 20px; border: 1px solid #e91e63; display: inline-block; }
+        input { display: block; margin: 10px auto; padding: 10px; width: 250px; border-radius: 5px; border: none; }
+        button { background: #e91e63; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #chat { margin-top: 20px; height: 200px; overflow-y: auto; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>PRIMEOPT NODE</h1>
+        <div id="auth">
+            <input type="email" id="email" placeholder="Email">
+            <input type="password" id="password" placeholder="Parola">
+            <button onclick="login()">INTRARE</button>
+        </div>
+        <div id="terminal" style="display:none;">
+            <div id="chat"></div>
+            <input type="text" id="msg" placeholder="Scrie ceva...">
+            <button onclick="askAI()">TRIMITE</button>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "AIzaSyAAOPwgslXR9mxknh1wEXrvBd-LWYaUCMI";
+
+        function login() {
+            // Logare instantă pentru simplitate maximă
+            document.getElementById('auth').style.display = 'none';
+            document.getElementById('terminal').style.display = 'block';
+        }
+
+        async function askAI() {
+            const inp = document.getElementById('msg');
+            const box = document.getElementById('chat');
+            const text = inp.value;
+            if(!text) return;
+
+            box.innerHTML += `<p style="color:#e91e63">> ${text}</p>`;
+            inp.value = "";
+
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({contents: [{parts: [{text: text}]}]})
+                });
+                const d = await r.json();
+                const ai = d.candidates[0].content.parts[0].text;
+                box.innerHTML += `<p style="color:#64748b">${ai}</p>`;
+            } catch (e) {
+                box.innerHTML += `<p style="color:red">Eroare conexiune.</p>`;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+</html>
